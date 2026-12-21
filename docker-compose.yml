@@ -1,0 +1,57 @@
+# AI Finance Tracker — app + MySQL.
+#
+# Usage:
+#   cp .env.example .env   # set MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, JWT_SECRET
+#   docker compose up -d --build
+#   open http://localhost:5000
+#
+# Data persists in the `db-data` volume across restarts/rebuilds.
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ai_finance_tracker
+      MYSQL_USER: finance
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    # Uncomment to reach MySQL from your host (e.g. MySQL Workbench):
+    # ports:
+    #   - "3306:3306"
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: finance
+      DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      DB_NAME: ai_finance_tracker
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (long random string)}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      # Same-origin deployment: no CORS entry needed for the app itself.
+      # Add your domain here if you split frontend/backend later.
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports:
+      - "${APP_PORT:-5000}:5000"
+
+volumes:
+  db-data:

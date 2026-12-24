@@ -16,7 +16,7 @@ const authLimiter = rateLimit({
   max: Number(process.env.AUTH_RATE_LIMIT_MAX || 30),
   message: 'Too many sign-in attempts. Please wait a few minutes and try again.',
 });
-router.use(['/register', '/login', '/demo'], authLimiter);
+router.use(['/register', '/login'], authLimiter);
 
 router.post('/register', [
   body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 120 }),
@@ -29,7 +29,6 @@ router.post('/login', [
   body('password').notEmpty().withMessage('Password is required'),
 ], validate, asyncHandler(ctrl.login));
 
-router.post('/demo', asyncHandler(ctrl.demo));
 router.get('/me', requireAuth, asyncHandler(ctrl.me));
 
 module.exports = router;

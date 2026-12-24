@@ -22,7 +22,7 @@ const pool = mysql.createPool({
   ...baseConfig,
   database: DB_NAME,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: Number(process.env.DB_POOL_LIMIT || 10),
   decimalNumbers: false, // DECIMAL comes back as string; utils/finance num() coerces
 });
 

@@ -3,7 +3,7 @@
 const bcrypt = require('bcryptjs');
 const { pool, seedDefaultCategories } = require('../config/db');
 const { signToken } = require('../middleware/auth');
-const { ApiError } = require('../middleware/errorHandler');
+function apiError(status, message) { const err = new Error(message); err.status = status; return err; }
 
 function publicUser(row) {
   return { id: row.id, name: row.name, email: row.email, created_at: row.created_at };
@@ -13,7 +13,7 @@ async function register(req, res) {
   const { name, email, password } = req.body;
   const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
   if (existing.length) {
-    throw new ApiError(409, 'An account with this email already exists');
+    throw apiError(409, 'An account with this email already exists');
   }
   const hash = await bcrypt.hash(password, 10);
   const [result] = await pool.query(
@@ -31,14 +31,14 @@ async function login(req, res) {
   const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
   const user = rows[0];
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-    throw new ApiError(401, 'Invalid email or password');
+    throw apiError(401, 'Invalid email or password');
   }
   res.json({ token: signToken(user), user: publicUser(user) });
 }
 
 async function me(req, res) {
   const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [req.user.id]);
-  if (!rows.length) throw new ApiError(404, 'User not found');
+  if (!rows.length) throw apiError(404, 'User not found');
   res.json({ user: publicUser(rows[0]) });
 }
 

@@ -5,7 +5,7 @@ import { useToast } from '../context/ToastContext';
 import { errorMessage, formatINR } from '../utils/format';
 
 /**
- * Phase 4 CSV import: upload a bank statement (or this app's export),
+ * CSV import: upload a bank statement (or this app's export),
  * preview parsed rows with duplicate flags + category suggestions,
  * then confirm the selected rows.
  */
@@ -193,7 +193,7 @@ export default function CsvImport({ categories, wallets, onImported }) {
                     />
                   </div>
                   <button type="button" className="btn-secondary mt-4" onClick={downloadTemplate}>
-                    <DownloadIcon className="h-4 w-4" /> Download sample template
+                    <DownloadIcon className="h-4 w-4" /> Download CSV template
                   </button>
                 </>
               )}

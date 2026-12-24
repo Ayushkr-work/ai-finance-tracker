@@ -54,7 +54,7 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true;
     };
-    // Only on mount — login/register/demo set state directly.
+    // Only on mount — login/register set state directly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -76,15 +76,9 @@ export function AuthProvider({ children }) {
     [persist],
   );
 
-  const demoLogin = useCallback(async () => {
-    const { data } = await client.post('/auth/demo', {});
-    persist(data.token, data.user);
-    return data.user;
-  }, [persist]);
-
   return (
     <AuthContext.Provider
-      value={{ token, user, initialising, isAuthenticated: Boolean(token), login, register, demoLogin, logout }}
+      value={{ token, user, initialising, isAuthenticated: Boolean(token), login, register, logout }}
     >
       {children}
     </AuthContext.Provider>

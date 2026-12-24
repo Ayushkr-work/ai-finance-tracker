@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  parseCsv, parseImportDate, parseImportAmount, parseImportCsv, duplicateKey, SAMPLE_CSV,
+  parseCsv, parseImportDate, parseImportAmount, parseImportCsv, duplicateKey, TEMPLATE_CSV,
 } = require('../utils/csvImport');
 const { transactionsToCsv } = require('../utils/insights');
 const { generateMonthlyPdf } = require('../utils/pdfReport');
@@ -93,8 +93,8 @@ test('parseImportCsv reports row errors without dropping good rows', () => {
   assert.equal(rows[1].type, 'expense');
 });
 
-test('parseImportCsv parses the sample template', () => {
-  const { rows, errors } = parseImportCsv(SAMPLE_CSV);
+test('parseImportCsv parses the CSV template', () => {
+  const { rows, errors } = parseImportCsv(TEMPLATE_CSV);
   assert.equal(errors.length, 0);
   assert.equal(rows.length, 4);
 });

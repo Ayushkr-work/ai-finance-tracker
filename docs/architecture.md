@@ -28,17 +28,15 @@ ai-finance-tracker/
   saving, goal pace status (on track / behind / completed), budget state
   (ok / warning ≥ 80% / overspent), savings rate, trend and breakdown
   aggregation.
-- `utils/demoSeed.js` — idempotent demo account with sample data generated
-  relative to the current date, so the dashboard always looks current.
 - `utils/quickAdd.js` / `utils/assistant.js` — pure quick-add parser and
   deterministic assistant fallback answers (unit-tested).
-- `utils/insights.js` — pure Phase 3 logic (unit-tested): learned/keyword
+- `utils/insights.js` — pure insights logic (unit-tested): learned/keyword
   categorisation, affordability verdicts + goal impact, anomaly rules
   (large transaction vs category median, category spike vs recent-month
   average, duplicates within 3 days, budget pace), money-story narrative,
   challenges/badges, receipt image validation (type/size/magic bytes),
   receipt JSON parsing and CSV generation.
-- `utils/csvImport.js` — pure Phase 4 CSV import parser (bank
+- `utils/csvImport.js` — pure CSV import parser (bank
   statements + own-export round-trip): delimiter/quote handling,
   Indian date formats, ₹/Dr-Cr amounts, Debit/Credit columns,
   duplicate keys. Preview/confirm live in
@@ -61,15 +59,15 @@ ai-finance-tracker/
 - `controllers/recurringController.js` — materialises due auto-add
   recurring expenses into transactions on dashboard load; idempotent via
   `next_due_date` advancement + `last_generated_date`.
-- Schema upgrades are additive: `runMigrations()` in `config/db.js` checks
-  `information_schema` before adding Phase 2 columns, so a Phase 1
+- Schema migrations run on boot: `runMigrations()` in `config/db.js` checks
+  `information_schema` before changing columns, so an existing
   database upgrades in place with data untouched.
 
 ## Data model
 
 | Table | Purpose |
 | --- | --- |
-| `users` | Accounts; `is_demo` flags the demo user |
+| `users` | Accounts |
 | `categories` | Default categories (`user_id` null) + user custom categories |
 | `transactions` | Income/expense entries, `DECIMAL(12,2)` amounts |
 | `goals` | Savings goals with target amount/date and current amount |
@@ -81,7 +79,7 @@ ai-finance-tracker/
 | `anomaly_dismissals` | Permanently dismissed spending-alert keys per user |
 
 `transactions` also carries `wallet_id` and `recurring_id` (both nullable,
-`ON DELETE SET NULL`) added by the Phase 2 migration.
+`ON DELETE SET NULL`) added by a later migration.
 
 Money is stored as `DECIMAL`, never float. Foreign keys cascade from
 `users`, and common filters (user + date, user + category) are indexed.
@@ -89,12 +87,12 @@ Money is stored as `DECIMAL`, never float. Foreign keys cascade from
 ## Frontend
 
 - React Router with protected routes; auth state in context, token in
-  `localStorage`, 401 responses clear the session and return to login.
+  `localStorage`, 401 responses clear the session and return to sign-in.
 - Design system via CSS variables, calm blue palette: `#E3F2FD` tints,
   `#90CAF9` secondary, `#2196F3` primary accent, `#0D47A1` deep elements,
   ink `#0D2137`; light-first with a deep-navy dark mode, persisted.
 - Pages are code-split with `React.lazy` so chart code (Recharts) does not
-  weigh down the login page.
+  weigh down the sign-in page.
 - Amounts are formatted with `Intl.NumberFormat('en-IN', …)` for Indian
   digit grouping (₹1,64,300).
 
@@ -102,8 +100,6 @@ Money is stored as `DECIMAL`, never float. Foreign keys cascade from
 
 - Passwords hashed with bcrypt; JWT secret and DB credentials come from
   environment variables only.
-- The demo account has a random unusable password and is reachable only
-  through the demo endpoint.
 - The Gemini API key lives server-side only; the AI receives aggregated
   summaries, not raw transaction history. Receipt images are sent once
   for extraction, processed in memory and never stored.

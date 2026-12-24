@@ -1,7 +1,8 @@
 # Deployment guide
 
-AI Finance Tracker is deployment-ready but **not deployed**. This guide
-covers two paths when you're ready:
+AI Finance Tracker is live on Render at
+https://ai-finance-tracker-t8yb.onrender.com and redeploys automatically
+from `main`. This guide also covers two self-hosting paths:
 
 1. **Docker Compose on a VPS** — full control, one command, works anywhere.
 2. **A PaaS (Render / Railway / Fly.io style)** — less server admin,
@@ -18,7 +19,7 @@ covers two paths when you're ready:
   and no separate frontend host.
 - MySQL 8 runs as its own service/container with a persistent volume.
 - The schema and default categories are created automatically on first
-  boot; upgrades are additive, so redeploying over an existing database
+  boot; migrations run on boot, so redeploying over an existing database
   is safe.
 - `GET /api/health` reports API + database status (use it as the
   platform health check).
@@ -97,19 +98,16 @@ steps (exact screens differ per provider):
    optionally `GEMINI_API_KEY`. Do **not** set `PORT` unless the
    platform tells you to — most inject it.
 5. Set the health-check path to `/api/health`.
-6. Deploy, open the URL, and click **Try the demo account** to verify.
+6. Deploy, open the URL, create an account, and sign in to verify.
 
 Notes and honest caveats:
 
 - Free tiers usually sleep when idle (first request is slow) and may
-  have small database/storage limits. Fine for a portfolio demo;
+  have small database/storage limits. Fine for personal use;
   upgrade or use the VPS path for daily personal use.
 - A single instance is assumed: the auth rate limiter is in-memory.
   If you scale to multiple replicas, move rate limiting to a shared
   store first.
-- The demo account is public by design (one click, sample data). For
-  a personal deployment you can leave it — it only ever shows demo
-  data — but never put real finances in the demo account.
 
 ## AWS option (for later)
 
@@ -126,5 +124,5 @@ using it to control cost.
 - [ ] `TRUST_PROXY=1` behind a proxy
 - [ ] `GEMINI_API_KEY` added if you want full AI features
 - [ ] `/api/health` returns `{"status":"ok","database":"ok"}`
-- [ ] Demo account loads; register → add transaction → dashboard works
+- [ ] Register and sign in → add transaction → dashboard works
 - [ ] Database backup taken after first real data entry

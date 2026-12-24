@@ -2,33 +2,7 @@
 
 A full-stack personal finance tracker with an AI money assistant, a
 dashboard for monthly and yearly spending, category breakdowns, savings
-goals, budgets, wallets, recurring expenses, split bills and a one-click
-demo account. Built with React, Node.js, Express and MySQL.
-
-> Phase 4 is complete: CSV import (bank statements + own-export
-> round-trip, duplicate detection, category suggestions), a real PDF
-> monthly report, and deployment-ready packaging (Dockerfile +
-> docker-compose with MySQL, production hardening, DEPLOYMENT.md) —
-> on top of Phase 3 (AI auto-categorisation, receipt scan,
-> affordability check, money story, anomaly alerts, challenges &
-> badges, CSV export), Phase 2 (AI assistant chat, quick-add,
-> recurring, wallets, splits, streaks) and Phase 1 (auth,
-> transactions, categories, dashboard, goals, budgets, demo mode).
-
-## Screenshots
-
-_TODO (manual, ~2 minutes): run the app, click **Try the demo
-account**, then capture these four screens and save them under
-`docs/screenshots/`, then replace this note with image links:_
-
-1. `dashboard.png` — Dashboard (stat cards, charts, money story)
-2. `assistant.png` — Dashboard with the AI assistant chat open
-3. `transactions.png` — Transactions page (quick-add + list)
-4. `money.png` — Money page (wallets, recurring, splits, challenges)
-
-_Tips: use a 1440×900 browser window, light theme, hide bookmarks
-bar; on Windows use Win+Shift+S. Then reference them like
-`![Dashboard](docs/screenshots/dashboard.png)`._
+goals, budgets, wallets, recurring expenses, split bills. Built with React, Node.js, Express and MySQL.
 
 ## Features
 
@@ -76,7 +50,7 @@ bar; on Windows use Win+Shift+S. Then reference them like
 - **CSV import** — upload a bank-statement CSV (Debit/Credit columns,
   DD/MM/YYYY dates, ₹ amounts, preamble lines tolerated) or this
   app's own export; preview parsed rows with duplicate flags and
-  learned category suggestions, tick what to add, confirm. Sample
+  learned category suggestions, tick what to add, confirm. A CSV
   template downloadable from the import dialog.
 - **Deployment-ready** — single Docker image serves API + frontend
   from one origin; `docker-compose.yml` adds MySQL 8 with a
@@ -99,8 +73,6 @@ bar; on Windows use Win+Shift+S. Then reference them like
   required monthly saving, and on-track / behind / completed status.
 - **Budgets** — monthly limit per category with spent-vs-limit bars,
   warning at 80% and an overspent state.
-- **Demo account** — one click on the login page loads realistic sample
-  data across the last six months. Clearly labelled as demo data.
 - **Design** — calm blue palette (`#E3F2FD` tints, `#90CAF9` secondary,
   `#2196F3` primary, `#0D47A1` deep) with white cards and deep navy-ink
   text in light mode, deep-navy dark mode, animated stat count-ups, trend
@@ -174,8 +146,7 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
-Open the app and click **Try the demo account**, or register your own
-account.
+Open the app, create your account, and sign in to your dashboard.
 
 ## Environment variables
 
@@ -200,7 +171,7 @@ Frontend (`frontend/.env`):
 | --- | --- |
 | `VITE_API_URL` | Backend API base URL |
 
-Never commit real `.env` files — only `.env.example` with placeholders.
+Never commit real `.env` files — only `.env.example` with blank values.
 
 ## API
 
@@ -208,8 +179,7 @@ Never commit real `.env` files — only `.env.example` with placeholders.
 | --- | --- | --- |
 | GET | `/api/health` | Health check |
 | POST | `/api/auth/register` | Create account |
-| POST | `/api/auth/login` | Log in |
-| POST | `/api/auth/demo` | Demo account login with sample data |
+| POST | `/api/auth/login` | Sign in |
 | GET | `/api/auth/me` | Current user |
 | GET/POST | `/api/transactions` | List (search/filter/paginate) / create |
 | PUT/DELETE | `/api/transactions/:id` | Update / delete |
@@ -244,7 +214,7 @@ Never commit real `.env` files — only `.env.example` with placeholders.
 | GET | `/api/ai/export/monthly-report.pdf?month=YYYY-MM` | Real PDF monthly report download |
 | POST | `/api/transactions/import` | CSV import preview (parse, duplicates, category suggestions) |
 | POST | `/api/transactions/import/confirm` | Insert selected import rows (one DB transaction) |
-| GET | `/api/transactions/import/template` | Sample import CSV download |
+| GET | `/api/transactions/import/template` | CSV template download |
 
 All endpoints except health and auth require a `Bearer` JWT. Every user's
 data is scoped to their account.

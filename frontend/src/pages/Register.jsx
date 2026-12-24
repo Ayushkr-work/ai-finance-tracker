@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { errorMessage } from '../utils/format';
 
 export default function Register() {
-  const { register, demoLogin, isAuthenticated, initialising } = useAuth();
+  const { register, isAuthenticated, initialising } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -14,7 +14,6 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [demoBusy, setDemoBusy] = useState(false);
 
   useEffect(() => {
     if (!initialising && isAuthenticated) navigate('/', { replace: true });
@@ -43,21 +42,8 @@ export default function Register() {
     }
   };
 
-  const handleDemo = async () => {
-    setSubmitError('');
-    setDemoBusy(true);
-    try {
-      await demoLogin();
-      navigate('/', { replace: true });
-    } catch (err) {
-      setSubmitError(errorMessage(err, 'Could not start the demo. Please try again.'));
-    } finally {
-      setDemoBusy(false);
-    }
-  };
-
   return (
-    <AuthShell title="Create your account" subtitle="Start tracking your money in a couple of minutes.">
+    <AuthShell title="Create your account" subtitle="Create your account to track spending, budgets and savings goals in one place.">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label className="label" htmlFor="register-name">Name</label>
@@ -65,8 +51,8 @@ export default function Register() {
           {errors.name && <p className="field-error">{errors.name}</p>}
         </div>
         <div>
-          <label className="label" htmlFor="register-email">Email</label>
-          <input id="register-email" className="input" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="label" htmlFor="register-email">Email address</label>
+          <input id="register-email" className="input" type="email" autoComplete="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} />
           {errors.email && <p className="field-error">{errors.email}</p>}
         </div>
         <div>
@@ -84,25 +70,14 @@ export default function Register() {
           <p className="rounded-[10px] border border-negative/30 bg-negative-soft px-3 py-2.5 text-sm text-negative" role="alert">{submitError}</p>
         )}
 
-        <button type="submit" className="btn-primary w-full py-3" disabled={busy || demoBusy}>
+        <button type="submit" className="btn-primary w-full py-3" disabled={busy}>
           {busy ? 'Creating account…' : 'Create account'}
         </button>
       </form>
 
-      <div className="my-6 flex items-center gap-3" aria-hidden="true">
-        <span className="h-px flex-1 bg-[var(--border)]" />
-        <span className="text-xs font-medium uppercase tracking-wide text-muted">or</span>
-        <span className="h-px flex-1 bg-[var(--border)]" />
-      </div>
-
-      <button type="button" className="btn-secondary w-full py-3" onClick={handleDemo} disabled={busy || demoBusy}>
-        {demoBusy ? 'Starting demo…' : 'Try the demo account'}
-      </button>
-      <p className="mt-2 text-center text-sm text-muted">One click, no sign-up. The demo uses sample data.</p>
-
       <p className="mt-8 text-center text-sm text-muted">
         Already have an account?{' '}
-        <Link to="/login" className="font-semibold text-accent hover:underline">Log in</Link>
+        <Link to="/login" className="font-semibold text-accent hover:underline">Sign in</Link>
       </p>
     </AuthShell>
   );

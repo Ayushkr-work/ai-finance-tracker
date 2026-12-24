@@ -115,14 +115,8 @@ export default function Layout() {
               <span className="block truncate text-xs text-muted">{user?.email || ''}</span>
             </span>
             <ThemeToggle />
-          </div>
-          {user?.is_demo ? (
-            <p className="mt-3 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-xs font-medium text-warning">
-              Demo account — sample data
-            </p>
-          ) : null}
-          <button type="button" className="btn-secondary mt-4 w-full" onClick={handleLogout}>
-            <LogoutIcon className="h-4 w-4" /> Log out
+          </div>login/register          <button type="button" className="btn-secondary mt-4 w-full" onClick={handleLogout}>
+            <LogoutIcon className="h-4 w-4" /> Sign out
           </button>
         </div>
       </aside>
@@ -132,17 +126,11 @@ export default function Layout() {
         <Logo />
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <button type="button" className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
+          <button type="button" className="icon-btn" onClick={handleLogout} aria-label="Sign out" title="Sign out">
             <LogoutIcon className="h-5 w-5" />
           </button>
         </div>
-      </header>
-      {user?.is_demo ? (
-        <p className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-center text-xs font-medium text-warning md:hidden">
-          Demo account — sample data
-        </p>
-      ) : null}
-
+      </header>login/register
       <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-7 sm:px-6 md:pb-12 md:pl-[17.5rem] lg:pr-8">
         <div key={location.pathname} className="animate-rise">
           <Outlet />

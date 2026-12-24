@@ -49,8 +49,7 @@ const SCHEMA = [
      name VARCHAR(120) NOT NULL,
      email VARCHAR(255) NOT NULL UNIQUE,
      password_hash VARCHAR(255) NOT NULL,
-     is_demo TINYINT(1) NOT NULL DEFAULT 0,
-     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
    ) ENGINE=InnoDB`,
   `CREATE TABLE IF NOT EXISTS categories (
      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -114,7 +113,7 @@ const SCHEMA = [
      CONSTRAINT fk_budgets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
      CONSTRAINT fk_budgets_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
    ) ENGINE=InnoDB`,
-  // ---- Phase 2: wallets, recurring expenses, splits ----
+  // ---- wallets, recurring expenses, splits ----
   `CREATE TABLE IF NOT EXISTS wallets (
      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
      user_id INT UNSIGNED NOT NULL,
@@ -168,7 +167,7 @@ const SCHEMA = [
      CONSTRAINT fk_sp_split FOREIGN KEY (split_id) REFERENCES splits(id) ON DELETE CASCADE,
      CONSTRAINT fk_sp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
    ) ENGINE=InnoDB`,
-  // ---- Phase 3: dismissed anomaly alerts ----
+  // ---- dismissed anomaly alerts ----
   `CREATE TABLE IF NOT EXISTS anomaly_dismissals (
      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
      user_id INT UNSIGNED NOT NULL,
@@ -180,8 +179,8 @@ const SCHEMA = [
 ];
 
 /**
- * Additive migrations for databases created in Phase 1.
- * Each column is added only if information_schema says it is missing,
+ * Migrations for databases created by earlier versions.
+ * Columns are added or removed only when information_schema says they
  * so existing data is never touched.
  */
 async function runMigrations() {
@@ -206,6 +205,17 @@ async function runMigrations() {
       // eslint-disable-next-line no-await-in-loop
       await pool.query(ddl);
     }
+  }
+
+  // A shared preview account was removed: purge any legacy users flagged
+  // for it (their rows cascade) and drop the flag for good.
+  const [legacyCols] = await pool.query(
+    'SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+    [DB_NAME, 'users', 'is_demo'],
+  );
+  if (Number(legacyCols[0].n) > 0) {
+    await pool.query('DELETE FROM users WHERE is_demo = 1');
+    await pool.query('ALTER TABLE users DROP COLUMN is_demo');
   }
 }
 

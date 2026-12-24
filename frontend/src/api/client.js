@@ -24,7 +24,7 @@ client.interceptors.response.use(
   (error) => {
     const status = error?.response?.status;
     const url = error?.config?.url || '';
-    const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/demo');
+    const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register');
     if (status === 401 && !isAuthCall) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Phase 4 pure helpers: CSV import parsing for bank statements and this
+ * CSV import helpers: CSV import parsing for bank statements and this
  * app's own export format. No DB / no I/O — unit-tested in
  * tests/phase4.test.js.
  *
@@ -203,7 +203,7 @@ function parseImportCsv(text) {
   } else {
     return {
       rows: [],
-      errors: [{ row_number: 1, message: 'Could not find a header row with Date and Amount (or Debit/Credit) columns. Download the sample template to see the expected format.' }],
+      errors: [{ row_number: 1, message: 'Could not find a header row with Date and Amount (or Debit/Credit) columns. Download the CSV template to see the expected format.' }],
       columns: {}, total_rows: 0,
     };
   }
@@ -275,7 +275,7 @@ function duplicateKey(row) {
   return `${date}|${row.type}|${Number(row.amount).toFixed(2)}|${note}`;
 }
 
-const SAMPLE_CSV = [
+const TEMPLATE_CSV = [
   'Date,Type,Category,Note,Amount (INR),Payment method',
   '2026-12-01,expense,Food & Dining,Swiggy order,450.00,upi',
   '2026-12-02,income,Salary,December salary,30000.00,bank_transfer',
@@ -287,5 +287,5 @@ const SAMPLE_CSV = [
 module.exports = {
   parseCsv, detectDelimiter, parseImportDate, parseImportAmount,
   detectColumns, parseImportCsv, duplicateKey, normalizePayment,
-  SAMPLE_CSV, MAX_IMPORT_ROWS, MAX_CSV_CHARS,
+  TEMPLATE_CSV, MAX_IMPORT_ROWS, MAX_CSV_CHARS,
 };

@@ -12,7 +12,7 @@ function jwtSecret() {
 
 function signToken(user) {
   return jwt.sign(
-    { sub: user.id, email: user.email, is_demo: Boolean(user.is_demo) },
+    { sub: user.id, email: user.email },
     jwtSecret(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' },
   );
@@ -26,7 +26,7 @@ function requireAuth(req, res, next) {
   }
   try {
     const payload = jwt.verify(token, jwtSecret());
-    req.user = { id: payload.sub, email: payload.email, is_demo: Boolean(payload.is_demo) };
+    req.user = { id: payload.sub, email: payload.email };
     return next();
   } catch (err) {
     return res.status(401).json({ error: { message: 'Invalid or expired token' } });

@@ -52,6 +52,9 @@ export default function AuthShell({ title, subtitle, children }) {
           <h1 className="text-2xl font-bold tracking-tight text-ink">{title}</h1>
           <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
           <div className="mt-7">{children}</div>
+          <p className="mt-10 text-center text-xs text-muted">
+            © {new Date().getFullYear()} AI Finance Tracker · Spending, budgets and savings goals in one place.
+          </p>
         </div>
       </section>
     </div>

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Phase 4: CSV import — preview (parse + duplicate flags + category
+ * CSV import — preview (parse + duplicate flags + category
  * suggestions) then confirm (insert selected rows in one DB transaction).
  */
 
@@ -9,7 +9,7 @@ const { pool } = require('../config/db');
 const { ApiError } = require('../utils/errors');
 const { num, dateOnly } = require('../utils/finance');
 const {
-  parseImportCsv, duplicateKey, SAMPLE_CSV, MAX_IMPORT_ROWS,
+  parseImportCsv, duplicateKey, TEMPLATE_CSV, MAX_IMPORT_ROWS,
 } = require('../utils/csvImport');
 const { suggestCategoryFromHistory, keywordSuggestion } = require('../utils/insights');
 const { defaultWalletId } = require('./walletsController');
@@ -209,11 +209,11 @@ async function importConfirm(req, res) {
   });
 }
 
-/** GET /api/transactions/import/template — sample CSV download. */
+/** GET /api/transactions/import/template — CSV template download. */
 function importTemplate(req, res) {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="finance-tracker-import-template.csv"');
-  res.send(`\ufeff${SAMPLE_CSV}`);
+  res.send(`\ufeff${TEMPLATE_CSV}`);
 }
 
 module.exports = { importPreview, importConfirm, importTemplate };

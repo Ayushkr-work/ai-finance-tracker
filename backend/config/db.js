@@ -249,4 +249,4 @@ async function initSchema() {
   await seedDefaultCategories();
 }
 
-module.exports = { pool, initSchema, DEFAULT_CATEGORIES };
+module.exports = { pool, initSchema, DEFAULT_CATEGORIES, seedDefaultCategories };

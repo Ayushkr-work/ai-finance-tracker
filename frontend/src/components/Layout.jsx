@@ -115,7 +115,7 @@ export default function Layout() {
               <span className="block truncate text-xs text-muted">{user?.email || ''}</span>
             </span>
             <ThemeToggle />
-          </div>login/register          <button type="button" className="btn-secondary mt-4 w-full" onClick={handleLogout}>
+          </div>          <button type="button" className="btn-secondary mt-4 w-full" onClick={handleLogout}>
             <LogoutIcon className="h-4 w-4" /> Sign out
           </button>
         </div>
@@ -130,7 +130,7 @@ export default function Layout() {
             <LogoutIcon className="h-5 w-5" />
           </button>
         </div>
-      </header>login/register
+      </header>
       <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-7 sm:px-6 md:pb-12 md:pl-[17.5rem] lg:pr-8">
         <div key={location.pathname} className="animate-rise">
           <Outlet />
